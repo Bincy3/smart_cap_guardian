@@ -1,0 +1,22 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Add Flutter packages for profile picture and dark mode",
+			"type": "shell",
+			"command": "flutter pub add image_picker firebase_storage dynamic_color",
+			"args": [],
+			"isBackground": false,
+			"group": "build"
+		},
+		{
+			"label": "Flutter Build APK",
+			"type": "shell",
+			"command": "flutter build apk",
+			"args": [],
+			"isBackground": false,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

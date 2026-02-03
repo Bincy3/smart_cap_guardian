@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "590783036768",
+    "project_id": "smart-cap-guardian",
+    "storage_bucket": "smart-cap-guardian.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:590783036768:android:19c8379144bc18ffd3f205",
+        "android_client_info": {
+          "package_name": "com.smartcap.guardian"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgVduyoEjqL9zOQT-Yd29ue9vp5dkufgs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:590783036768:android:480fd213bf0bf621d3f205",
+        "android_client_info": {
+          "package_name": "com.smartcap.smart_cap_guardian"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCgVduyoEjqL9zOQT-Yd29ue9vp5dkufgs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
