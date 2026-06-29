@@ -10,7 +10,7 @@ class SettingsScreen extends StatefulWidget {
 }
 
 class _SettingsScreenState extends State<SettingsScreen> {
-  final TextEditingController _ipController = TextEditingController(text: '172.20.10.5'); // Default example IP
+  final TextEditingController _ipController = TextEditingController(text: '172.20.10.4'); // Default example IP
   final TextEditingController _portController = TextEditingController(text: '5000');
   final TextEditingController _messageController = TextEditingController();
 

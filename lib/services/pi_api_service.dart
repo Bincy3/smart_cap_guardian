@@ -4,7 +4,7 @@ import 'package:http/http.dart' as http;
 /// Service class to communicate with Raspberry Pi Flask server
 class PiApiService {
   /// ⚠️ Replace with your Raspberry Pi IP if it changes
-  static const String baseUrl = "http://172.20.10.5:5000";
+  static const String baseUrl = "http://172.20.10.4:5000";
 
   /// GET: Fetch data from Raspberry Pi
   static Future<Map<String, dynamic>> getPiData() async {

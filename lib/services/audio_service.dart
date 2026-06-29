@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'dart:async';
-import 'dart:typed_data';
 import 'package:sound_stream/sound_stream.dart';
 
 class AudioService {

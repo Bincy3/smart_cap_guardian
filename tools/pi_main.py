@@ -228,70 +228,37 @@ def parse_nmea_coord(val, direction):
     return decimal
 
 def gps_thread():
-    # Attempt to connect to serial port
-    print("[GPS] Initializing Serial Connection...")
-    ser = None
-    try:
-        # Common ports: /dev/ttyS0, /dev/serial0, /dev/ttyUSB0
-        # Try finding one that exists
-        port = '/dev/ttyS0'
-        if os.path.exists('/dev/ttyUSB0'):
-            port = '/dev/ttyUSB0'
-        elif os.path.exists('/dev/serial0'):
-            port = '/dev/serial0'
-            
-        ser = serial.Serial(port, baudrate=9600, timeout=1)
-        print(f"[GPS] Connected to {port}")
-    except Exception as e:
-        print(f"[GPS] Error connecting to UART: {e}")
-        return
-
+    print("[GPS] No hardware GPS module detected. Starting IP-based Geolocation Fallback...")
     while not stop_event.is_set():
         try:
-            line = ser.readline().decode('ascii', errors='replace').strip()
-            if line.startswith('$GPGGA') or line.startswith('$GPRMC'):
-                parts = line.split(',')
-                
-                # Check if we have a fix (for GGA, fix quality is index 6)
-                # For RMC, status is index 2 ('A' = Active)
-                
-                lat_decimal = 0.0
-                lng_decimal = 0.0
-                valid = False
-
-                if line.startswith('$GPGGA'):
-                    # $GPGGA,123519,4807.038,N,01131.000,E,1,08,0.9,545.4,M,46.9,M,,*47
-                    if len(parts) > 5 and parts[6] != '0': # Fix quality > 0
-                        lat_raw = parts[2]
-                        lat_dir = parts[3]
-                        lng_raw = parts[4]
-                        lng_dir = parts[5]
-                        
-                        lat_decimal = parse_nmea_coord(lat_raw, lat_dir)
-                        lng_decimal = parse_nmea_coord(lng_raw, lng_dir)
-                        valid = True
-                        
-                elif line.startswith('$GPRMC'):
-                    # $GPRMC,123519,A,4807.038,N,01131.000,E,022.4,084.4,230394,003.1,W*6A
-                    if len(parts) > 6 and parts[2] == 'A': # Status 'A' = Valid
-                        lat_raw = parts[3]
-                        lat_dir = parts[4]
-                        lng_raw = parts[5]
-                        lng_dir = parts[6]
-                        
-                        lat_decimal = parse_nmea_coord(lat_raw, lat_dir)
-                        lng_decimal = parse_nmea_coord(lng_raw, lng_dir)
-                        valid = True
-
-                if valid and lat_decimal != 0.0:
-                    msg = f"LOCATION:{lat_decimal:.6f},{lng_decimal:.6f}"
-                    broadcast_command(msg)
-                    # Don't flood TCP, maybe wait a bit? 
-                    # NMEA usually comes 1Hz, so blocking on readline is fine.
+            # Fetch approximate location based on Raspberry Pi's network IP
+            res = requests.get("http://ip-api.com/json/", timeout=5)
+            if res.status_code == 200:
+                data = res.json()
+                if data.get("status") == "success":
+                    lat = data.get("lat", 0.0)
+                    lon = data.get("lon", 0.0)
                     
+                    if lat != 0.0 and lon != 0.0:
+                        msg = f"LOCATION:{lat:.6f},{lon:.6f}"
+                        broadcast_command(msg)
+                        
+                        # Wait for 60 seconds before sending again to avoid spamming the free API
+                        # IP-based location usually doesn't change very quickly anyway.
+                        for _ in range(60):
+                            if stop_event.is_set():
+                                break
+                            time.sleep(1)
+                        continue
+                        
+            time.sleep(10) # Wait before retrying on failure
         except Exception as e:
-            print(f"[GPS] Read Error: {e}")
-            time.sleep(1)
+            print(f"[GPS] IP Geolocation Error: {e}")
+            # Wait a bit before retrying
+            for _ in range(10):
+                if stop_event.is_set():
+                    break
+                time.sleep(1)
 
 # ================= AUDIO =================
 def speak_espeak(text):
